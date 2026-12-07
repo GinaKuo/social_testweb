@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Open Up – Share Your Feelings</title>
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#e9f2fb; --card:#ffffff; --text:#223a57; --muted:#5f7590;
+  --accent:#5a9bd8; --accent-text:#0f2a4a; --accent2:#8cbfe6; --border:#c6dbef;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#17212f; --card:#202d40; --text:#e6eef8; --muted:#a3b6cc;
+    --accent:#5a9bd8; --accent-text:#0f2a4a; --accent2:#7fb3df; --border:#35506e;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#17212f; --card:#202d40; --text:#e6eef8; --muted:#a3b6cc;
+  --accent:#5a9bd8; --accent-text:#0f2a4a; --accent2:#7fb3df; --border:#35506e;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);
+  font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;line-height:1.6;
+  display:flex;flex-direction:column;padding:0}
+main{width:100%;max-width:560px;margin:auto;padding:24px}
+.view{display:none;animation:fade .4s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.2;margin:0 0 16px;font-weight:700}
+h2{font-size:1.6rem;margin:0 0 8px}
+p{margin:0 0 20px;color:var(--muted);font-size:1.05rem}
+.center{text-align:center}
+.emoji{font-size:3rem;margin-bottom:12px}
+.btn{display:inline-block;border:0;cursor:pointer;font:inherit;font-weight:600;
+  background:var(--accent);color:var(--accent-text);padding:14px 32px;border-radius:999px;
+  transition:transform .15s,opacity .15s}
+.btn:hover{transform:translateY(-2px);opacity:.92}
+.btn.alt{background:var(--accent2)}
+.btn.ghost{background:transparent;color:var(--text);border:2px solid var(--border)}
+.btn.block{display:block;width:100%}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px}
+label{display:block;font-weight:600;margin:16px 0 6px;font-size:.95rem}
+input,textarea{width:100%;font:inherit;color:var(--text);background:var(--bg);
+  border:1.5px solid var(--border);border-radius:12px;padding:12px 14px}
+input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+textarea{resize:vertical;min-height:90px}
+.err{color:#c0392b;font-size:.85rem;min-height:1.1em;margin-top:4px}
+.actions{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+.sub-wrap{position:relative}
+.tip{position:absolute;left:0;right:0;bottom:calc(100% + 12px);background:var(--text);color:var(--bg);
+  border-radius:14px;padding:16px 18px;font-size:.9rem;line-height:1.55;opacity:0;visibility:hidden;
+  transform:translateY(6px);transition:.2s;z-index:5;text-align:left}
+.tip::after{content:"";position:absolute;top:100%;left:50%;margin-left:-8px;border:8px solid transparent;border-top-color:var(--text)}
+.tip strong{display:block;margin-bottom:6px;font-size:.95rem}
+.tip ul{margin:6px 0 0;padding-left:18px}
+.sub-wrap:hover .tip,.sub-wrap:focus-within .tip{opacity:1;visibility:visible;transform:none}
+.note{font-size:.8rem;color:var(--muted);margin-top:16px}
+.msg{margin-top:16px;padding:14px;border-radius:12px;background:var(--bg);border:1px dashed var(--accent2);color:var(--text);display:none}
+.msg.show{display:block}
+.back{background:none;border:0;color:var(--muted);cursor:pointer;font:inherit;margin-bottom:12px;padding:0}
+.back:hover{color:var(--text)}
+.plan-box{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:8px}
+.tabs{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:14px}
+.tab{position:relative;border:1.5px solid var(--border);background:transparent;color:var(--text);font:inherit;font-size:.92rem;font-weight:600;padding:9px 16px;border-radius:999px;cursor:pointer}
+.tab:hover{border-color:var(--accent)}
+.tab.active{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.badge{display:inline-block;min-width:20px;height:20px;line-height:20px;text-align:center;border-radius:999px;background:var(--accent2);color:var(--accent-text);font-size:.75rem;margin-left:6px;padding:0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{border:1.5px solid var(--border);background:var(--bg);color:var(--text);font:inherit;font-size:.9rem;padding:7px 14px;border-radius:999px;cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip.on{background:var(--accent2);color:var(--accent-text);border-color:var(--accent2);font-weight:600}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 10px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.tag.free{background:var(--accent2);color:var(--accent-text)}
+.tag.paid{background:var(--accent);color:var(--accent-text)}
+body{min-height:100dvh}
+@media (max-width:480px){
+  main{padding:16px}
+  .card{padding:20px}
+  .tabs .tab{flex:1 1 auto;text-align:center}
+  .btn-row .btn{width:100%}
+}
+@media (min-width:900px){
+  main{padding:48px 24px}
+  main{max-width:680px}
+  .card{padding:36px}
+}
+.btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.pane{display:none}.pane.active{display:block}
+.letter{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px}
+.letter b{display:block;margin-bottom:4px}
+.letter small{color:var(--muted)}
+.row{padding:12px 0;border-bottom:1px solid var(--border)}
+.row:last-of-type{border-bottom:0}
+.row span{display:block;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.row div{white-space:pre-line;word-break:break-word}
+.burger{display:none;align-items:center;gap:12px;width:100%;border:1.5px solid var(--border);background:var(--bg);color:var(--text);font:inherit;font-weight:600;padding:12px 18px;border-radius:14px;cursor:pointer}
+.burger span:first-child{font-size:1.2rem}
+@media (max-width:600px){
+  .tabbar{margin-bottom:22px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+  .burger{display:flex}
+  .tabs{display:none;flex-direction:column;margin:10px 0 0;padding:0;border-bottom:0}
+  .tabs.open{display:flex}
+  .tabs .tab{flex:none;width:100%;text-align:left;border-radius:14px}
+}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:var(--text);background:var(--bg);border:1.5px solid var(--border);border-radius:16px;padding:18px;margin-bottom:12px;cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt b{display:block;margin-bottom:4px}
+.opt span{color:var(--muted);font-size:.92rem}
+.steps{padding-left:20px;margin:0 0 20px;color:var(--muted)}
+.steps li{margin-bottom:12px}
+.steps b{color:var(--text)}
+.site-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;background:var(--card);border-bottom:1px solid var(--border)}
+.brand{background:none;border:0;padding:0;font:inherit;font-weight:700;font-size:1.15rem;color:var(--text);cursor:pointer}
+.site-nav{display:flex;gap:20px}
+.nav-link{background:none;border:0;padding:4px 0;font:inherit;font-size:.92rem;color:var(--muted);cursor:pointer}
+.nav-link:hover{color:var(--text)}
+.site-footer{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 16px;padding:12px 24px;text-align:center;color:var(--muted);font-size:.78rem;line-height:1.5;border-top:1px solid var(--border);background:var(--card)}
+.site-footer b{display:inline;color:var(--text);font-size:.82rem;margin:0}
+.site-footer small{width:100%;font-size:.7rem;opacity:.8}
+@media (max-width:480px){.site-header{padding:12px 16px}.site-nav{gap:14px}.site-footer{padding:10px 16px}}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <button class="brand" data-home>💌 Mail Club</button>
+  <nav class="site-nav">
+    <button class="nav-link" data-go="about">About</button>
+    <button class="nav-link" data-scroll="contact">Contact Us</button>
+  </nav>
+</header>
+<main>
+
+<!-- HOME -->
+<section class="view active center" id="home">
+  <div class="emoji">💬</div>
+  <h1>Sharing how you feel makes the weight a little lighter.</h1>
+  <p>When we share our feelings, we feel heard, understood, and less alone.</p>
+  <div class="btn-row">
+    <button class="btn" data-go="start">Get Started</button>
+    <button class="btn ghost" data-go="about">What is Mail Club?</button>
+  </div>
+</section>
+
+<!-- START -->
+<section class="view center" id="start">
+  <button class="back" data-back>← Back</button>
+  <div class="emoji">🌱</div>
+  <h2>Welcome</h2>
+  <p>Take a small step toward feeling supported. Choose where you’d like to go.</p>
+  <div class="actions">
+    <button class="btn block" data-go="register">Start Registration</button>
+    <button class="btn block ghost" data-go="plan">Go to My Plan</button>
+  </div>
+</section>
+
+<!-- REGISTER -->
+<section class="view" id="register">
+  <button class="back" data-back>← Back</button>
+  <div class="card">
+    <h2>Create Your Account</h2>
+    <p>Tell us a little about yourself.</p>
+    <div id="regForm">
+      <label for="name">Full Name</label>
+      <input id="name" type="text" autocomplete="name" placeholder="Your name">
+      <div class="err" id="e-name"></div>
+
+      <label for="contact">Contact Information</label>
+      <input id="contact" type="text" autocomplete="email" placeholder="Email or phone number">
+      <div class="err" id="e-contact"></div>
+
+      <label for="address">Mailing Address (for letters)</label>
+      <textarea id="address" autocomplete="street-address" placeholder="Street, city, postal code, country"></textarea>
+      <div class="err" id="e-address"></div>
+
+      <label>Hobbies &amp; Interests</label>
+      <div class="chips" id="chips">
+        <button type="button" class="chip" aria-pressed="false">Reading</button>
+        <button type="button" class="chip" aria-pressed="false">Music</button>
+        <button type="button" class="chip" aria-pressed="false">Sports</button>
+        <button type="button" class="chip" aria-pressed="false">Movies</button>
+        <button type="button" class="chip" aria-pressed="false">Cooking</button>
+        <button type="button" class="chip" aria-pressed="false">Travel</button>
+        <button type="button" class="chip" aria-pressed="false">Gaming</button>
+        <button type="button" class="chip" aria-pressed="false">Art</button>
+        <button type="button" class="chip" aria-pressed="false">Nature</button>
+      </div>
+      <input id="hobby-other" type="text" placeholder="Other hobbies (optional)">
+      <div class="err" id="e-hobby"></div>
+
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="new-password" placeholder="At least 6 characters">
+      <div class="err" id="e-password"></div>
+
+      <div class="actions">
+        <button class="btn block" id="regBtn">Register</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LOGIN -->
+<section class="view" id="login">
+  <button class="back" data-back>← Back</button>
+  <div class="card">
+    <h2>Log In</h2>
+    <p>Please log in to view your plan.</p>
+    <label for="l-contact">Contact Information</label>
+    <input id="l-contact" type="text" autocomplete="username" placeholder="Email or phone number">
+    <label for="l-password">Password</label>
+    <input id="l-password" type="password" autocomplete="current-password" placeholder="Your password">
+    <div class="err" id="e-login"></div>
+    <div class="actions">
+      <button class="btn block" id="loginBtn">Log In</button>
+      <button class="btn block ghost" data-go="register">New here? Start Registration</button>
+    </div>
+  </div>
+</section>
+
+<!-- MY PLAN -->
+<section class="view" id="plan">
+  <button class="back" data-back>← Back</button>
+  <div class="card">
+    <div class="tabbar">
+    <button class="burger" id="burger" aria-expanded="false" aria-controls="tabs"><span>☰</span><span id="burgerLabel">My Plan</span></button>
+    <div class="tabs" id="tabs">
+      <button class="tab active" id="tab-mail" data-tab="mail">📬 My Mailbox<span class="badge" id="badge">1</span></button>
+      <button class="tab" id="tab-profile" data-tab="profile">👤 Personal Profile</button>
+      <button class="tab" id="tab-plan" data-tab="plan">📝 My Plan</button>
+    </div>
+    </div>
+    <div class="pane" id="pane-mail">
+      <h2>My Mailbox</h2>
+      <p>Letters and messages sent to you appear here.</p>
+      <button class="btn block" id="newLetterBtn">＋ Today’s mood is…</button>
+      <div id="composer" style="margin:14px 0" hidden>
+        <textarea id="letterText" aria-label="Write your letter" placeholder="Today’s mood is…"></textarea>
+        <div class="err" id="e-letter"></div>
+        <div class="actions" style="margin-top:8px">
+          <button class="btn block" id="sendLetter">Save Letter</button>
+          <button class="btn block ghost" id="cancelLetter">Cancel</button>
+        </div>
+      </div>
+      <div id="letters" style="margin-top:16px"></div>
+      <div class="letter"><b>Welcome to Open Up 💌</b><small>From the Open Up Team</small><br>We’re so glad you’re here. Whenever you’re ready, share how you feel — we’re listening.</div>
+    </div>
+    <div class="pane" id="pane-profile">
+      <h2>Personal Profile</h2>
+      <p id="profileHint">Your registered information.</p>
+      <div class="row"><span>Full Name</span><div id="p-name">—</div></div>
+      <div class="row"><span>Contact Information</span><div id="p-contact">—</div></div>
+      <div class="row"><span>Mailing Address</span><div id="p-address">—</div></div>
+      <div class="row"><span>Hobbies &amp; Interests</span><div id="p-hobbies">—</div></div>
+      <div class="actions"><button class="btn block ghost" id="logoutBtn">Log Out</button></div>
+    </div>
+    <div class="pane active" id="pane-plan">
+    <h2>My Plan</h2>
+    <p id="hello">Choose how you would like to move forward.</p>
+    <div class="plan-box"><span style="color:var(--muted);font-size:.85rem">Current plan</span><br><b>You are currently on the Basic Plan</b></div>
+    <div class="actions">
+      <button class="btn block" data-go="plans">Want to contact other people?</button>
+    </div>
+    </div>
+    <p class="note">This service is supportive in nature and is not an emergency or crisis service. If you are in immediate danger, please contact your local emergency number.</p>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="view" id="about">
+  <button class="back" data-back>← Back</button>
+  <div class="card">
+    <div class="emoji">💌</div>
+    <h2>What is Mail Club?</h2>
+    <p>Mail Club is a gentle space for sharing how you feel, one message at a time, and for finding people who understand.</p>
+    <div class="plan-box"><b>✉️ Share your feelings</b> <span class="tag free">Free</span><br>Write about your day, your worries, or your joys. Putting feelings into words helps you feel heard and less alone.</div>
+    <div class="plan-box"><b>🤝 Connect through hobbies</b> <span class="tag paid">Paid · ₩6,900 / month</span><br>Meet people who enjoy the same things you do, at your own pace.</div>
+    <div class="plan-box"><b>🎓 Get supportive guidance</b> <span class="tag paid">Paid · ₩6,900 / month</span><br>Talk with psychology graduate students who offer caring, confidential conversations.</div>
+    <div class="actions">
+      <button class="btn block" data-go="start">Get Started</button>
+    </div>
+  </div>
+</section>
+
+<!-- PLANS -->
+<section class="view" id="plans">
+  <button class="back" data-back>← Back</button>
+  <div class="card">
+    <h2>Subscription Plan</h2>
+    <p>Go beyond the Basic Plan and connect with people who understand.</p>
+    <div class="plan-box" style="text-align:center"><b>Subscription Plan</b><div style="font-size:1.8rem;font-weight:700">₩6,900 / month</div>Everything below is included.</div>
+    <div class="plan-box"><b>🤝 Meet people through shared hobbies</b><br>We use the hobbies and interests in your profile to introduce you to people who enjoy the same things, so meeting someone new feels natural and comfortable.</div>
+    <div class="plan-box"><b>✉️ Real letters and envelopes</b><br>Your subscription includes physical letters and envelopes, mailed to the address you registered with, so you can hold, keep, and reread your words and your replies. You can also mail your letters back to us.</div>
+    <div class="plan-box"><b>🎓 Counseling with psychology graduate students</b><br>Get one-on-one supportive conversations with graduate students in psychology, in a safe and confidential space to share your feelings, with regular check-ins on how you’re doing.</div>
+    <div class="actions">
+      <button class="btn block" data-go="join">Join the Subscription Plan</button>
+    </div>
+    <div class="msg" id="msg" role="status"></div>
+    <p class="note">Meeting others is always optional, and we encourage meeting in public places. This service is not an emergency or crisis service.</p>
+  </div>
+</section>
+
+<!-- JOIN -->
+<section class="view" id="join">
+  <button class="back" data-back>← Back</button>
+  <div class="card">
+    <h2>Join the Subscription Plan</h2>
+    <p>Choose what you’d like to learn about first.</p>
+    <button class="opt" data-go="matching"><b>🤝 How matching works</b><span>Find out how we introduce you to people who share your interests.</span></button>
+    <button class="opt" data-go="counseling"><b>🎓 Counseling with students</b><span>See the ways you can talk with psychology graduate students.</span></button>
+    <div class="actions"><button class="btn block" data-pay="plan">Subscribe · ₩6,900 / month</button></div>
+  </div>
+</section>
+
+<!-- MATCHING -->
+<section class="view" id="matching">
+  <button class="back" data-back>← Back</button>
+  <div class="card">
+    <h2>How Matching Works</h2>
+    <div class="plan-box">Included in the <b>Subscription Plan</b> · ₩6,900 / month</div>
+    <p>We introduce you to people gently, and nothing happens without your say-so.</p>
+    <ol class="steps">
+      <li><b>Share your hobbies.</b> The hobbies and interests in your profile are the starting point.</li>
+      <li><b>We find a match.</b> We look for another member who shares one or more of your interests.</li>
+      <li><b>Start with letters.</b> You and your match exchange introductory letters first, with no pressure to meet.</li>
+      <li><b>Both agree.</b> Contact details are shared only when you both say yes.</li>
+      <li><b>Meet if you like.</b> Meeting in person is optional, and we suggest a public place.</li>
+    </ol>
+    <div class="actions"><button class="btn block" data-pay="plan">Subscribe to the Plan</button></div>
+  </div>
+</section>
+
+<!-- COUNSELING -->
+<section class="view" id="counseling">
+  <button class="back" data-back>← Back</button>
+  <div class="card">
+    <h2>Counseling with Students</h2>
+    <div class="plan-box">Included in the <b>Subscription Plan</b> · ₩6,900 / month</div>
+    <p>Talk with psychology graduate students in whichever way feels most comfortable for you.</p>
+    <ol class="steps">
+      <li><b>By letter.</b> Write to your counselor and receive a thoughtful reply by mail.</li>
+      <li><b>By online chat.</b> Message at a time that suits you.</li>
+      <li><b>By video call.</b> Talk face to face from home, in a private moment.</li>
+    </ol>
+    <p>You’ll be paired with a student counselor, and your conversations are kept confidential.</p>
+    <div class="actions"><button class="btn block" data-pay="plan">Subscribe to the Plan</button></div>
+    <p class="note">Student counseling is supportive in nature and is not an emergency or crisis service.</p>
+  </div>
+</section>
+
+<!-- PAYMENT -->
+<section class="view" id="payment">
+  <button class="back" data-back>← Back</button>
+  <div class="card">
+    <h2>Subscription Payment</h2>
+    <p>Review your plan before you pay.</p>
+    <div class="plan-box">
+      <span style="color:var(--muted);font-size:.85rem">Plan</span><br><b id="pay-name"></b>
+      <div style="font-size:1.8rem;font-weight:700;margin:8px 0" id="pay-price"></div>
+      <ul class="steps" id="pay-items" style="margin:0"></ul>
+    </div>
+    <div class="actions"><button class="btn block" id="payBtn">Proceed to Payment</button></div>
+    <div class="msg" id="pay-msg" role="status"></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer" id="contact">
+  <b>Contact Us</b>
+  <div>✉️ hello@mailclub.example</div>
+  <div>📮 Mail Club, [Your mailing address here]</div>
+  <small>© 2026 Mail Club. All rights reserved.</small>
+</footer>
+
+<script>
+(function(){
+  var views = document.querySelectorAll('.view');
+  var stack = ['home'];
+  var accounts = {};
+  var user = null;
+  function show(id, back){
+    if(id === 'plan' && !user) id = 'login';
+    if(!back && stack[stack.length-1] !== id) stack.push(id);
+    views.forEach(function(v){ v.classList.toggle('active', v.id === id); });
+    window.scrollTo(0,0);
+    if(id==='plan') tab('plan');
+  }
+  document.querySelectorAll('[data-go]').forEach(function(b){
+    b.addEventListener('click', function(){ show(b.getAttribute('data-go')); });
+  });
+
+  document.querySelectorAll('[data-back]').forEach(function(b){
+    b.addEventListener('click', function(){
+      if(stack.length > 1) stack.pop();
+      while(stack.length > 1 && user && (stack[stack.length-1] === 'login' || stack[stack.length-1] === 'register')) stack.pop();
+      show(stack[stack.length-1], true);
+    });
+  });
+
+  document.getElementById('loginBtn').addEventListener('click', function(){
+    var c = document.getElementById('l-contact').value.trim();
+    var p = document.getElementById('l-password').value;
+    var err = document.getElementById('e-login');
+    var acc = accounts[c.toLowerCase()];
+    if(!c || !p){ err.textContent = 'Please enter your contact information and password.'; return; }
+    if(!acc || acc.p !== p){ err.textContent = 'We couldn’t find a match. Check your details or register first.'; return; }
+    err.textContent = '';
+    document.getElementById('l-password').value = '';
+    setUser(acc.n, acc.c, acc.a, acc.h);
+    stack.pop();
+    show('plan');
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', function(){
+    user = null;
+    msg.classList.remove('show');
+    stack = ['home'];
+    show('home', true);
+  });
+
+  document.getElementById('burger').addEventListener('click', function(){
+    var open = document.getElementById('tabs').classList.toggle('open');
+    this.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  document.querySelectorAll('[data-home]').forEach(function(b){
+    b.addEventListener('click', function(){ stack = ['home']; show('home', true); });
+  });
+  document.querySelectorAll('[data-scroll]').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.getElementById(b.getAttribute('data-scroll')).scrollIntoView({behavior:'smooth', block:'end'});
+    });
+  });
+
+  var starter = 'Today’s mood is ';
+  var composer = document.getElementById('composer');
+  var letterText = document.getElementById('letterText');
+  document.getElementById('newLetterBtn').addEventListener('click', function(){
+    composer.hidden = false;
+    if(!letterText.value) letterText.value = starter;
+    letterText.focus();
+    letterText.setSelectionRange(letterText.value.length, letterText.value.length);
+  });
+  document.getElementById('cancelLetter').addEventListener('click', function(){ composer.hidden = true; });
+  document.getElementById('sendLetter').addEventListener('click', function(){
+    var t = letterText.value.trim();
+    var err = document.getElementById('e-letter');
+    if(!t || t === starter.trim()){ err.textContent = 'Please finish your sentence first.'; return; }
+    err.textContent = '';
+    var box = document.createElement('div'); box.className = 'letter';
+    var b = document.createElement('b'); b.textContent = 'Your letter ✏️';
+    var s = document.createElement('small'); s.textContent = new Date().toLocaleDateString();
+    var p = document.createElement('div'); p.style.whiteSpace = 'pre-line'; p.style.marginTop = '6px'; p.textContent = t;
+    box.appendChild(b); box.appendChild(s); box.appendChild(p);
+    var list = document.getElementById('letters');
+    list.insertBefore(box, list.firstChild);
+    letterText.value = '';
+    composer.hidden = true;
+  });
+
+  document.querySelectorAll('.chip').forEach(function(ch){
+    ch.addEventListener('click', function(){
+      var on = ch.classList.toggle('on');
+      ch.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  });
+
+  function check(id, errId, text){
+    var v = document.getElementById(id).value.trim();
+    document.getElementById(errId).textContent = v ? '' : text;
+    return v;
+  }
+
+  document.getElementById('regBtn').addEventListener('click', function(){
+    var n = check('name','e-name','Please enter your name.');
+    var c = check('contact','e-contact','Please enter your contact information.');
+    var a = check('address','e-address','Please enter your mailing address.');
+    var picked = Array.prototype.map.call(document.querySelectorAll('.chip.on'), function(x){ return x.textContent; });
+    var other = document.getElementById('hobby-other').value.trim();
+    if(other) picked.push(other);
+    var h = picked.join(', ');
+    document.getElementById('e-hobby').textContent = h ? '' : 'Please choose or enter at least one hobby.';
+    var pw = document.getElementById('password').value;
+    var pwErr = document.getElementById('e-password');
+    pwErr.textContent = pw.length >= 6 ? '' : 'Password must be at least 6 characters.';
+    if(pw.length >= 6 && c && accounts[c.toLowerCase()]){
+      document.getElementById('e-contact').textContent = 'An account with this contact already exists. Please log in.';
+      return;
+    }
+    if(n && c && a && h && pw.length >= 6){
+      accounts[c.toLowerCase()] = {n:n, c:c, a:a, h:h, p:pw};
+      document.getElementById('password').value = '';
+      document.getElementById('hobby-other').value = '';
+      document.querySelectorAll('.chip.on').forEach(function(x){ x.classList.remove('on'); x.setAttribute('aria-pressed','false'); });
+      setUser(n,c,a,h);
+      stack.pop();
+      show('plan');
+    }
+  });
+
+  function tab(name){
+    ['mail','profile','plan'].forEach(function(k){
+      document.getElementById('pane-'+k).classList.toggle('active', k===name);
+      document.getElementById('tab-'+k).classList.toggle('active', k===name);
+    });
+    if(name==='mail'){ document.getElementById('badge').style.display='none'; }
+    var labels = {mail:'My Mailbox', profile:'Personal Profile', plan:'My Plan'};
+    document.getElementById('burgerLabel').textContent = labels[name];
+    document.getElementById('tabs').classList.remove('open');
+    document.getElementById('burger').setAttribute('aria-expanded','false');
+  }
+  document.querySelectorAll('[data-tab]').forEach(function(b){
+    b.addEventListener('click', function(){ tab(b.getAttribute('data-tab')); });
+  });
+  function setUser(n,c,a,h){
+    user = {n:n};
+    document.getElementById('p-name').textContent = n;
+    document.getElementById('p-contact').textContent = c;
+    document.getElementById('p-address').textContent = a;
+    document.getElementById('p-hobbies').textContent = h;
+    document.getElementById('hello').textContent = 'Welcome, ' + n + '! Choose how you would like to move forward.';
+  }
+
+  var msg = document.getElementById('msg');
+  function note(t){ msg.textContent = t; msg.classList.add('show'); }
+  var PLANS = {
+    plan: {name:'Subscription Plan', price:'₩6,900 / month', items:['Introductions to people who share your hobbies','Counseling with psychology graduate students','Real letters and envelopes mailed to you','Mail your letters back to us']}
+  };
+  document.querySelectorAll('[data-pay]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var p = PLANS[b.getAttribute('data-pay')];
+      document.getElementById('pay-name').textContent = p.name;
+      document.getElementById('pay-price').textContent = p.price;
+      var ul = document.getElementById('pay-items');
+      ul.textContent = '';
+      p.items.forEach(function(t){ var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+      document.getElementById('pay-msg').classList.remove('show');
+      show('payment');
+    });
+  });
+  document.getElementById('payBtn').addEventListener('click', function(){
+    var m = document.getElementById('pay-msg');
+    m.textContent = 'This is a demo: payment isn’t connected yet, so nothing has been charged.';
+    m.classList.add('show');
+  });
+})();
+</script>
+</body>
+</html>
